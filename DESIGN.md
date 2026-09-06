@@ -67,8 +67,8 @@ The palette is system-neutral with one clear Ente-purple signal.
 
 ### Primary
 
-- **Community App Orange** (`#E38223`): Application icon and title-bar identity only.
-- **Ente Signal Purple** (`#8F33D6`): Primary actions and the remaining-time line. It is not a decorative background.
+- **Community App Orange** (`#E38223`): Application icon and title-bar identity; an accessible darker orange (`#C45F00`) carries the code countdown line on light surfaces.
+- **Ente Signal Purple** (`#8F33D6`): Primary actions. It is not a decorative background.
 
 ### Neutral
 
@@ -76,7 +76,7 @@ The palette is system-neutral with one clear Ente-purple signal.
 - **Quiet Stroke** (`#18000000`): Hairline separation where Windows' theme resources do not already provide structure.
 - Background, text, disabled, error, and high-contrast colors come from WinUI theme resources so Windows remains the source of truth.
 
-**The One Signal Rule.** Purple communicates the current action or time-sensitive state; it does not compete with account content.
+**The Two Signal Rule.** Purple communicates primary action; orange communicates app identity and expiring-code time. Neither competes with account content.
 
 ## Typography
 

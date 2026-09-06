@@ -11,7 +11,9 @@
             </ResourceDictionary.MergedDictionaries>
 
             <Color x:Key="EntePurple">#8F33D6</Color>
+            <Color x:Key="AppOrange">#E38223</Color>
             <SolidColorBrush x:Key="AccentBrush" Color="{StaticResource EntePurple}" />
+            <SolidColorBrush x:Key="TimerProgressBrush" Color="#C45F00" />
             <SolidColorBrush x:Key="QuietFillBrush" Color="#0F000000" />
             <SolidColorBrush x:Key="QuietStrokeBrush" Color="#18000000" />
             <local:BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter" />

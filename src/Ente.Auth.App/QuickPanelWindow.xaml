@@ -43,7 +43,7 @@
                                         <TextBlock Text="{Binding DisplayCode}" FontFamily="Cascadia Mono" FontSize="19" FontWeight="SemiBold" />
                                         <TextBlock Text="{Binding CountdownText}" FontSize="11" VerticalAlignment="Bottom" />
                                     </StackPanel>
-                                    <ProgressBar Value="{Binding Progress}" Height="2" Foreground="{StaticResource AccentBrush}" />
+                                    <ProgressBar Value="{Binding Progress}" Height="2" Foreground="{StaticResource TimerProgressBrush}" />
                                 </StackPanel>
                             </Grid>
                         </Button>
@@ -62,7 +62,7 @@
                             <StackPanel Spacing="2">
                                 <TextBlock Text="{Binding Issuer}" FontWeight="SemiBold" FontSize="11" TextTrimming="CharacterEllipsis" />
                                 <TextBlock Text="{Binding DisplayCode}" FontFamily="Cascadia Mono" FontSize="15" FontWeight="SemiBold" HorizontalAlignment="Center" />
-                                <ProgressBar Value="{Binding Progress}" Height="2" Foreground="{StaticResource AccentBrush}" />
+                                <ProgressBar Value="{Binding Progress}" Height="2" Foreground="{StaticResource TimerProgressBrush}" />
                             </StackPanel>
                         </Button>
                     </DataTemplate>
