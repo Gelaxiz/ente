@@ -22,6 +22,8 @@ public sealed partial class MainWindow : Window
 {
     private readonly DispatcherTimer _timer = new() { Interval = TimeSpan.FromMilliseconds(200) };
     private readonly EnteEncryptedBackupCodec _backupCodec;
+    private readonly AppUpdateService _updateService = new();
+    private AppUpdate? _availableUpdate;
     private bool _loadingSettings = true;
     private bool _backupOperationInProgress;
 
@@ -61,6 +63,7 @@ public sealed partial class MainWindow : Window
         _timer.Start();
         LoadSettings();
         UpdateAccountStatus();
+        _ = CheckForUpdatesAsync(false);
     }
 
     private MainViewModel ViewModel => (MainViewModel)Root.DataContext;
@@ -160,6 +163,65 @@ public sealed partial class MainWindow : Window
         if (sender is Button btn && btn.Tag is string url)
         {
             _ = Windows.System.Launcher.LaunchUriAsync(new Uri(url));
+        }
+    }
+
+    private async void CheckForUpdates_Click(object sender, RoutedEventArgs e) => await CheckForUpdatesAsync(true);
+
+    private async Task CheckForUpdatesAsync(bool showCurrentStatus)
+    {
+        CheckForUpdatesButton.IsEnabled = false;
+        try
+        {
+            _availableUpdate = await _updateService.CheckAsync();
+            if (_availableUpdate is null)
+            {
+                InstallUpdateButton.Visibility = Visibility.Collapsed;
+                if (showCurrentStatus)
+                {
+                    UpdateInfoBar.Title = "Ente Auth Community is up to date";
+                    UpdateInfoBar.Message = "You already have the newest release.";
+                    UpdateInfoBar.Severity = InfoBarSeverity.Success;
+                    UpdateInfoBar.IsOpen = true;
+                }
+                return;
+            }
+            UpdateInfoBar.Title = $"Version {_availableUpdate.Version} is available";
+            UpdateInfoBar.Message = "Install the verified update now. The app will close and reopen automatically.";
+            UpdateInfoBar.Severity = InfoBarSeverity.Informational;
+            InstallUpdateButton.Visibility = Visibility.Visible;
+            UpdateInfoBar.IsOpen = true;
+        }
+        catch when (!showCurrentStatus) { }
+        catch (Exception ex)
+        {
+            UpdateInfoBar.Title = "Could not check for updates";
+            UpdateInfoBar.Message = ex.Message;
+            UpdateInfoBar.Severity = InfoBarSeverity.Warning;
+            InstallUpdateButton.Visibility = Visibility.Collapsed;
+            UpdateInfoBar.IsOpen = true;
+        }
+        finally { CheckForUpdatesButton.IsEnabled = true; }
+    }
+
+    private async void InstallUpdate_Click(object sender, RoutedEventArgs e)
+    {
+        if (_availableUpdate is null) return;
+        InstallUpdateButton.IsEnabled = false;
+        UpdateInfoBar.Title = "Downloading update";
+        UpdateInfoBar.Message = "The download is being verified before installation.";
+        try
+        {
+            var installer = await _updateService.DownloadVerifiedInstallerAsync(_availableUpdate);
+            AppUpdateService.LaunchInstaller(installer);
+            App.Quit();
+        }
+        catch (Exception ex)
+        {
+            UpdateInfoBar.Title = "Update failed";
+            UpdateInfoBar.Message = ex.Message;
+            UpdateInfoBar.Severity = InfoBarSeverity.Error;
+            InstallUpdateButton.IsEnabled = true;
         }
     }
 

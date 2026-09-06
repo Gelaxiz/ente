@@ -192,6 +192,11 @@
                             <TextBlock Text="Settings" Style="{StaticResource TitleTextBlockStyle}" />
                             <TextBlock Text="Window, tray, and privacy behavior" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                         </StackPanel>
+                        <InfoBar x:Name="UpdateInfoBar" IsOpen="False" Severity="Informational" Title="Update available" IsClosable="True">
+                            <InfoBar.ActionButton>
+                                <Button x:Name="InstallUpdateButton" Content="Install update" Click="InstallUpdate_Click" Visibility="Collapsed" />
+                            </InfoBar.ActionButton>
+                        </InfoBar>
                         <StackPanel Spacing="8">
                             <ComboBox x:Name="LaunchModePicker" Header="Launch mode" Width="320" HorizontalAlignment="Left" SelectionChanged="LaunchModePicker_SelectionChanged">
                                 <ComboBoxItem Content="Show window" />
@@ -220,7 +225,7 @@
                             <TextBox x:Name="GlobalShortcutBox" Header="Global shortcut keys (Press your combo here)" PlaceholderText="Press keys..." Width="240" HorizontalAlignment="Left" Visibility="{Binding ElementName=EnableGlobalShortcutToggle, Path=IsOn, Converter={StaticResource BooleanToVisibilityConverter}}" KeyDown="GlobalShortcutBox_KeyDown" IsReadOnly="True" />
                         </StackPanel>
                         <ToggleSwitch x:Name="GridViewLayoutToggle" Header="Use 2-column grid layout (compact)" Toggled="GridViewLayoutToggle_Toggled" />
-                        <ToggleSwitch x:Name="HideCodesToggle" Header="Hide codes by default (Double click code to reveal)" Toggled="HideCodesToggle_Toggled" />
+                        <ToggleSwitch x:Name="HideCodesToggle" Header="Hide codes by default (right-click code to reveal)" Toggled="HideCodesToggle_Toggled" />
                         <StackPanel Spacing="8">
                             <ComboBox x:Name="SortModePicker" Header="Sort codes" Width="320" HorizontalAlignment="Left" SelectionChanged="SortModePicker_SelectionChanged">
                                 <ComboBoxItem Content="Most Recent" />
@@ -239,6 +244,7 @@
                         </StackPanel>
                         <StackPanel Spacing="8">
                             <TextBlock Text="About &amp; Feedback" FontWeight="SemiBold" />
+                            <Button x:Name="CheckForUpdatesButton" Content="Check for updates" Width="320" Click="CheckForUpdates_Click" />
                             <Button Content="Report a bug" Width="320" Click="OpenWeb_Click" Tag="https://github.com/Gelaxiz/ente/issues/new?labels=bug" />
                             <Button Content="Suggest a feature" Width="320" Click="OpenWeb_Click" Tag="https://github.com/Gelaxiz/ente/issues/new?labels=enhancement" />
                             <Button Content="Ente Privacy Policy" Width="320" Click="OpenWeb_Click" Tag="https://ente.io/privacy" />

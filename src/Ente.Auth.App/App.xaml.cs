@@ -108,6 +108,7 @@ public sealed partial class App : Application
         _isLocked = CurrentSettings.AppLockEnabled;
         ApplyGlobalHotkeySetting();
         InitializeTrayIcon();
+        _ = NotifyAboutAvailableUpdateAsync();
         Windows.Networking.Connectivity.NetworkInformation.NetworkStatusChanged += async _ =>
         {
             if (CurrentSettings.AutoSyncOnNetwork && _session is not null)
@@ -143,6 +144,23 @@ public sealed partial class App : Application
         exit.ExecuteRequested += (_, _) => Quit();
         _trayIcon = (TaskbarIcon)app.Resources["TrayIcon"];
         _trayIcon.ForceCreate();
+    }
+
+    private static async Task NotifyAboutAvailableUpdateAsync()
+    {
+        try
+        {
+            var update = await new AppUpdateService().CheckAsync();
+            if (update is null || _trayIcon is null) return;
+            _trayIcon.ShowNotification(
+                "Ente Auth Community update available",
+                $"Version {update.Version} is ready. Open Settings to install it.",
+                H.NotifyIcon.Core.NotificationIcon.Info);
+        }
+        catch
+        {
+            // Startup and tray access must remain available when the release service is offline.
+        }
     }
 
     private static async Task MaintainClockCorrectionAsync(
@@ -411,7 +429,7 @@ public sealed partial class App : Application
         catch { LastSyncError = "Automatic synchronization failed. Open Settings and try Sync now."; }
     }
 
-    private static void Quit()
+    public static void Quit()
     {
         IsQuitting = true;
         ClockCancellation.Cancel();
