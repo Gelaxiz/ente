@@ -1,6 +1,6 @@
 [Setup]
 AppName=Ente Auth Community
-AppVersion=1.0.10
+AppVersion=1.0.11
 DefaultDirName={autopf}\EnteAuth
 DefaultGroupName=Ente Auth Community
 OutputDir=Output
@@ -25,4 +25,10 @@ Name: "{autodesktop}\Ente Auth Community"; Filename: "{app}\Ente.Auth.App.exe"; 
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"; Flags: unchecked
 
 [Run]
-Filename: "{app}\Ente.Auth.App.exe"; WorkingDir: "{app}"; Description: "{cm:LaunchProgram,Ente Auth Community}"; Flags: nowait postinstall skipifsilent runasoriginaluser
+Filename: "{app}\Ente.Auth.App.exe"; WorkingDir: "{app}"; Description: "{cm:LaunchProgram,Ente Auth Community}"; Flags: nowait postinstall runasoriginaluser; Check: ShouldLaunchApplication
+
+[Code]
+function ShouldLaunchApplication: Boolean;
+begin
+  Result := (not WizardSilent) or (ExpandConstant('{param:AUTOLAUNCH|0}') = '1');
+end;

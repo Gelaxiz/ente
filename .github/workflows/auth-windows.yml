@@ -31,6 +31,44 @@ jobs:
         uses: Minionguyjpro/Inno-Setup-Action@v1.2.2
         with:
           path: setup.iss
+      - name: Smoke test running-app upgrade and post-install launch
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $ProgressPreference = "SilentlyContinue"
+          $installDir = Join-Path $env:RUNNER_TEMP "EnteAuthUpgradeSmoke"
+          $oldInstaller = Join-Path $env:RUNNER_TEMP "EnteAuth-Setup-v1.0.9.exe"
+          Invoke-WebRequest "https://github.com/Gelaxiz/ente/releases/download/v1.0.9/EnteAuth-Setup.exe" -OutFile $oldInstaller
+
+          $commonArgs = "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /DIR=`"$installDir`""
+          $oldInstall = Start-Process $oldInstaller -ArgumentList $commonArgs -Wait -PassThru
+          if ($oldInstall.ExitCode -ne 0) { throw "Baseline installer exited with $($oldInstall.ExitCode)." }
+
+          $appPath = Join-Path $installDir "Ente.Auth.App.exe"
+          $oldApp = Start-Process $appPath -WorkingDirectory $installDir -PassThru
+          Start-Sleep -Seconds 5
+          if ($oldApp.HasExited) { throw "Baseline app did not remain running before upgrade." }
+
+          $upgrade = Start-Process "Output/EnteAuth-Setup.exe" -ArgumentList "$commonArgs /AUTOLAUNCH=1" -PassThru
+          if (-not $upgrade.WaitForExit(60000)) {
+            Stop-Process -Id $upgrade.Id -Force -ErrorAction SilentlyContinue
+            throw "Upgrade was still running after 60 seconds."
+          }
+          if ($upgrade.ExitCode -ne 0) { throw "Upgrade installer exited with $($upgrade.ExitCode)." }
+
+          $launched = $null
+          for ($attempt = 0; $attempt -lt 15; $attempt++) {
+            $launched = Get-Process -Name "Ente.Auth.App" -ErrorAction SilentlyContinue | Select-Object -First 1
+            if ($null -ne $launched) { break }
+            Start-Sleep -Seconds 1
+          }
+          if ($null -eq $launched) { throw "Post-install launch did not start Ente Auth." }
+
+          $installedVersion = (Get-Item $appPath).VersionInfo.ProductVersion
+          if (-not $installedVersion.StartsWith("1.0.11")) {
+            throw "Expected installed version 1.0.11, found $installedVersion."
+          }
+          Get-Process -Name "Ente.Auth.App" -ErrorAction SilentlyContinue | Stop-Process -Force
       - name: Upload Installer Artifact
         uses: actions/upload-artifact@v4
         with:
