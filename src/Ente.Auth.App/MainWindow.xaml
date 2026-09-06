@@ -100,7 +100,7 @@
                             </ListView.ItemContainerStyle>
                             <ListView.ItemTemplate>
                                 <DataTemplate>
-                                    <Grid Padding="12,10" ColumnSpacing="16" DoubleTapped="Code_DoubleTapped" RightTapped="Code_RightTapped"
+                                    <Grid Padding="12,10" ColumnSpacing="16" RightTapped="Code_RightTapped"
                                           Tag="{Binding}" Background="Transparent" AutomationProperties.HelpText="Right-click to show or hide this code">
                                         <Grid.ColumnDefinitions>
                                             <ColumnDefinition Width="*" />
@@ -144,7 +144,7 @@
                             <GridView.ItemTemplate>
                                 <DataTemplate>
                                     <Grid Padding="12,10" Margin="4" MinWidth="220" Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="4"
-                                          DoubleTapped="Code_DoubleTapped" RightTapped="Code_RightTapped" Tag="{Binding}"
+                                          RightTapped="Code_RightTapped" Tag="{Binding}"
                                           AutomationProperties.HelpText="Right-click to show or hide this code">
                                         <Grid.RowDefinitions>
                                             <RowDefinition Height="Auto" />

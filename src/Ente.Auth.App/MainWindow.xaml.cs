@@ -163,14 +163,6 @@ public sealed partial class MainWindow : Window
         }
     }
 
-    private void Code_DoubleTapped(object sender, DoubleTappedRoutedEventArgs e)
-    {
-        if (sender is FrameworkElement fe && fe.Tag is ViewModels.OtpCodeViewModel code)
-        {
-            code.IsHidden = !code.IsHidden;
-        }
-    }
-
     private void Code_RightTapped(object sender, RightTappedRoutedEventArgs e)
     {
         if (sender is FrameworkElement { Tag: ViewModels.OtpCodeViewModel code })
