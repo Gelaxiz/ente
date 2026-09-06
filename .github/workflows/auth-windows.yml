@@ -82,8 +82,8 @@ jobs:
           if ($null -eq $launched) { throw "Post-install launch did not start Ente Auth." }
 
           $installedVersion = (Get-Item $appPath).VersionInfo.ProductVersion
-          if (-not $installedVersion.StartsWith("1.0.12")) {
-            throw "Expected installed version 1.0.12, found $installedVersion."
+          if (-not $installedVersion.StartsWith("1.0.13")) {
+            throw "Expected installed version 1.0.13, found $installedVersion."
           }
 
           for ($attempt = 0; $attempt -lt 15 -and $launched.MainWindowHandle -eq 0; $attempt++) {

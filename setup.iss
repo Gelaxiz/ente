@@ -1,7 +1,7 @@
 [Setup]
 AppName=Ente Auth Community
-AppVersion=1.0.12
-DefaultDirName={autopf}\EnteAuth
+AppVersion=1.0.13
+DefaultDirName={autopf}\EnteAuthCommunity
 DefaultGroupName=Ente Auth Community
 OutputDir=Output
 OutputBaseFilename=EnteAuth-Setup
