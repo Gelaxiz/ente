@@ -40,7 +40,7 @@ jobs:
           $oldInstaller = Join-Path $env:RUNNER_TEMP "EnteAuth-Setup-v1.0.9.exe"
           Invoke-WebRequest "https://github.com/Gelaxiz/ente/releases/download/v1.0.9/EnteAuth-Setup.exe" -OutFile $oldInstaller
 
-          $commonArgs = "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /DIR=`"$installDir`""
+          $commonArgs = "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /TASKS=desktopicon /DIR=`"$installDir`""
           $oldInstall = Start-Process $oldInstaller -ArgumentList $commonArgs -Wait -PassThru
           if ($oldInstall.ExitCode -ne 0) { throw "Baseline installer exited with $($oldInstall.ExitCode)." }
 
@@ -82,8 +82,17 @@ jobs:
           if ($null -eq $launched) { throw "Post-install launch did not start Ente Auth." }
 
           $installedVersion = (Get-Item $appPath).VersionInfo.ProductVersion
-          if (-not $installedVersion.StartsWith("1.0.13")) {
-            throw "Expected installed version 1.0.13, found $installedVersion."
+          if (-not $installedVersion.StartsWith("1.0.14")) {
+            throw "Expected installed version 1.0.14, found $installedVersion."
+          }
+
+          $desktopShortcut = Join-Path ([Environment]::GetFolderPath("Desktop")) "Ente Auth Community.lnk"
+          if (-not (Test-Path $desktopShortcut)) { throw "Installer did not create the requested desktop shortcut." }
+          $expectedShortcutIcon = Join-Path $installDir "EnteAuthCommunity-v1.0.14.ico"
+          if (-not (Test-Path $expectedShortcutIcon)) { throw "Installer did not deploy the versioned orange shortcut icon." }
+          $shortcut = (New-Object -ComObject WScript.Shell).CreateShortcut($desktopShortcut)
+          if (-not $shortcut.IconLocation.StartsWith($expectedShortcutIcon, [StringComparison]::OrdinalIgnoreCase)) {
+            throw "Desktop shortcut icon is '$($shortcut.IconLocation)', expected '$expectedShortcutIcon'."
           }
 
           for ($attempt = 0; $attempt -lt 15 -and $launched.MainWindowHandle -eq 0; $attempt++) {
