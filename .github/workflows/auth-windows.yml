@@ -44,6 +44,23 @@ jobs:
           $oldInstall = Start-Process $oldInstaller -ArgumentList $commonArgs -Wait -PassThru
           if ($oldInstall.ExitCode -ne 0) { throw "Baseline installer exited with $($oldInstall.ExitCode)." }
 
+          $settingsDir = Join-Path $env:LOCALAPPDATA "EnteAuthCommunity"
+          New-Item -ItemType Directory -Path $settingsDir -Force | Out-Null
+          @{
+            LaunchMode = 0
+            LaunchAtSignIn = $false
+            ClipboardClearSeconds = 30
+            UseSystemTheme = $true
+            AppLockEnabled = $false
+            FocusSearchOnOpen = $true
+            GridViewLayout = $false
+            AutoSyncOnNetwork = $false
+            EnableGlobalShortcut = $false
+            GlobalShortcut = "Ctrl+Shift+E"
+            HideCodes = $false
+            SortMode = 0
+          } | ConvertTo-Json | Set-Content (Join-Path $settingsDir "settings.json") -Encoding UTF8
+
           $appPath = Join-Path $installDir "Ente.Auth.App.exe"
           $oldApp = Start-Process $appPath -WorkingDirectory $installDir -PassThru
           Start-Sleep -Seconds 5
@@ -65,9 +82,32 @@ jobs:
           if ($null -eq $launched) { throw "Post-install launch did not start Ente Auth." }
 
           $installedVersion = (Get-Item $appPath).VersionInfo.ProductVersion
-          if (-not $installedVersion.StartsWith("1.0.11")) {
-            throw "Expected installed version 1.0.11, found $installedVersion."
+          if (-not $installedVersion.StartsWith("1.0.12")) {
+            throw "Expected installed version 1.0.12, found $installedVersion."
           }
+
+          for ($attempt = 0; $attempt -lt 15 -and $launched.MainWindowHandle -eq 0; $attempt++) {
+            Start-Sleep -Seconds 1
+            $launched.Refresh()
+          }
+          if ($launched.MainWindowHandle -eq 0) { throw "The launched app did not create its main window." }
+
+          Add-Type -AssemblyName UIAutomationClient
+          $window = [System.Windows.Automation.AutomationElement]::FromHandle($launched.MainWindowHandle)
+          $nameCondition = [System.Windows.Automation.PropertyCondition]::new(
+            [System.Windows.Automation.AutomationElement]::NameProperty,
+            "Ente Auth logo")
+          $typeCondition = [System.Windows.Automation.PropertyCondition]::new(
+            [System.Windows.Automation.AutomationElement]::ControlTypeProperty,
+            [System.Windows.Automation.ControlType]::Image)
+          $logoCondition = [System.Windows.Automation.AndCondition]::new(
+            $nameCondition,
+            $typeCondition)
+          $titleBarLogo = $window.FindFirst(
+            [System.Windows.Automation.TreeScope]::Descendants,
+            $logoCondition)
+          if ($null -eq $titleBarLogo) { throw "The rendered custom title bar did not expose its orange app logo." }
+
           Get-Process -Name "Ente.Auth.App" -ErrorAction SilentlyContinue | Stop-Process -Force
       - name: Upload Installer Artifact
         uses: actions/upload-artifact@v4
