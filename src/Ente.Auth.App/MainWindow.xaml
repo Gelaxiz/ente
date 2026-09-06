@@ -3,6 +3,10 @@
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <Grid x:Name="Root" Background="{ThemeResource ApplicationPageBackgroundThemeBrush}">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="48" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
         <!--
         THESIS: Authenticator codes behave like a quiet native instrument, not a dashboard of cards.
         OWN-WORLD: Windows neutrals, crisp separators, Segoe UI, and one Ente-purple timing signal.
@@ -11,7 +15,29 @@
         FORM: Native quick-list, established Ente world, key ente-auth-windows-native-list.
         FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, and DESIGN.md
         -->
+        <Border x:Name="AppTitleBar"
+                Grid.Row="0"
+                Background="{ThemeResource ApplicationPageBackgroundThemeBrush}"
+                BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}"
+                BorderThickness="0,0,0,1">
+            <Grid Padding="12,0,140,0" ColumnSpacing="9">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <Image Source="ms-appx:///Assets/Square44x44Logo.png"
+                       Width="24" Height="24" VerticalAlignment="Center"
+                       AutomationProperties.Name="Ente Auth logo" />
+                <TextBlock Grid.Column="1"
+                           Text="Ente Auth Community"
+                           Style="{StaticResource CaptionTextBlockStyle}"
+                           VerticalAlignment="Center" />
+            </Grid>
+        </Border>
+
         <NavigationView x:Name="Navigation"
+                        Grid.Row="1"
                         PaneDisplayMode="Top"
                         IsBackButtonVisible="Collapsed"
                         IsSettingsVisible="False"

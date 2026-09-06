@@ -2,6 +2,7 @@
 name: Ente Auth Community for Windows
 description: A quiet native Windows instrument for finding and copying authenticator codes.
 colors:
+  app-orange: "#E38223"
   ente-purple: "#8F33D6"
   quiet-fill: "#0F000000"
   quiet-stroke: "#18000000"
@@ -48,7 +49,7 @@ components:
 
 **Creative North Star: "The Quiet Code Ledger"**
 
-The interface behaves like a precise native instrument that happens to hold authenticator codes. It is calm, dense enough for repeat use, and deliberately avoids a dashboard of decorative cards. Ente's purple remains recognizable but rare: it measures time and confirms primary intent rather than coloring whole surfaces.
+The interface behaves like a precise native instrument that happens to hold authenticator codes. It is calm, dense enough for repeat use, and deliberately avoids a dashboard of decorative cards. The orange community-app mark identifies the Windows client, while Ente's purple remains recognizable but rare: it measures time and confirms primary intent rather than coloring whole surfaces.
 
 The full window provides the current code workspace and settings; the tray panel is a compressed version of the same search-and-copy rhythm. Both surfaces inherit Windows theme, contrast, input, and focus behavior rather than simulating another platform.
 
@@ -66,6 +67,7 @@ The palette is system-neutral with one clear Ente-purple signal.
 
 ### Primary
 
+- **Community App Orange** (`#E38223`): Application icon and title-bar identity only.
 - **Ente Signal Purple** (`#8F33D6`): Primary actions and the remaining-time line. It is not a decorative background.
 
 ### Neutral

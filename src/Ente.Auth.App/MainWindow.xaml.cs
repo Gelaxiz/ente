@@ -29,9 +29,18 @@ public sealed partial class MainWindow : Window
     {
         InitializeComponent();
         Title = "Ente Auth Community";
+        ExtendsContentIntoTitleBar = true;
+        SetTitleBar(AppTitleBar);
         Root.DataContext = viewModel;
         _backupCodec = backupCodec;
         AppWindow.SetIcon("Assets/EnteAuth.ico");
+        if (AppWindowTitleBar.IsCustomizationSupported())
+        {
+            AppWindow.TitleBar.ExtendsContentIntoTitleBar = true;
+            AppWindow.TitleBar.PreferredHeightOption = TitleBarHeightOption.Tall;
+            AppWindow.TitleBar.ButtonBackgroundColor = Microsoft.UI.Colors.Transparent;
+            AppWindow.TitleBar.ButtonInactiveBackgroundColor = Microsoft.UI.Colors.Transparent;
+        }
         AppWindow.Resize(WindowSizing.ToPixels(this, 820, 780));
         AppWindow.Closing += (_, args) =>
         {

@@ -1,6 +1,6 @@
 [Setup]
 AppName=Ente Auth Community
-AppVersion=1.0.9
+AppVersion=1.0.10
 DefaultDirName={autopf}\EnteAuth
 DefaultGroupName=Ente Auth Community
 OutputDir=Output
@@ -11,6 +11,8 @@ ArchitecturesAllowed=x64
 ArchitecturesInstallIn64BitMode=x64
 DisableProgramGroupPage=yes
 PrivilegesRequired=lowest
+CloseApplications=force
+RestartApplications=no
 
 [Files]
 Source: "publish_output\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
@@ -23,4 +25,4 @@ Name: "{autodesktop}\Ente Auth Community"; Filename: "{app}\Ente.Auth.App.exe"; 
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"; Flags: unchecked
 
 [Run]
-Filename: "{app}\Ente.Auth.App.exe"; Description: "{cm:LaunchProgram,Ente Auth Community}"; Flags: nowait postinstall skipifsilent
+Filename: "{app}\Ente.Auth.App.exe"; WorkingDir: "{app}"; Description: "{cm:LaunchProgram,Ente Auth Community}"; Flags: nowait postinstall skipifsilent runasoriginaluser
