@@ -42,9 +42,14 @@ jobs:
           name: EnteAuth-Portable
           path: publish_output/
       - name: Upload to Release
-        if: github.ref == 'refs/heads/main'
+        if: github.event_name == 'push' && github.repository == 'Gelaxiz/ente'
+        shell: pwsh
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          Compress-Archive -Path publish_output\* -DestinationPath EnteAuth-Portable.zip
-          gh release create v1.0.8 Output/EnteAuth-Setup.exe EnteAuth-Portable.zip -t "v1.0.8" --generate-notes || gh release upload v1.0.8 Output/EnteAuth-Setup.exe EnteAuth-Portable.zip --clobber
+          $version = (Select-Xml -Path "src/Ente.Auth.App/Ente.Auth.App.csproj" -XPath "/Project/PropertyGroup/Version").Node.InnerText
+          $tag = "v$version"
+          gh release create $tag "Output/EnteAuth-Setup.exe" --title $tag --generate-notes 2>$null
+          if ($LASTEXITCODE -ne 0) {
+            gh release upload $tag "Output/EnteAuth-Setup.exe" --clobber
+          }
