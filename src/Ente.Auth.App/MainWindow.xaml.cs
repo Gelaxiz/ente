@@ -166,7 +166,7 @@ public sealed partial class MainWindow : Window
     {
         if (sender is FrameworkElement { Tag: ViewModels.OtpCodeViewModel code })
         {
-            code.IsHidden = false;
+            code.IsHidden = !code.IsHidden;
             e.Handled = true;
         }
     }

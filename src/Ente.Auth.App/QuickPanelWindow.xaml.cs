@@ -124,7 +124,7 @@ public sealed partial class QuickPanelWindow : Window
     {
         if (sender is FrameworkElement { Tag: OtpCodeViewModel code })
         {
-            code.IsHidden = false;
+            code.IsHidden = !code.IsHidden;
             e.Handled = true;
         }
     }
