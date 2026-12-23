@@ -33,7 +33,7 @@ public sealed class RemovedAccountPrompt : IRemovedAccountPrompt
             CloseButtonText = "Delete from this PC",
             DefaultButton = ContentDialogButton.Primary
         };
-        using var timer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
+        var timer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
         timer.Tick += (_, _) =>
         {
             seconds--;
