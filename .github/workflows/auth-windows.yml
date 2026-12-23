@@ -82,13 +82,13 @@ jobs:
           if ($null -eq $launched) { throw "Post-install launch did not start Ente Auth." }
 
           $installedVersion = (Get-Item $appPath).VersionInfo.ProductVersion
-          if (-not $installedVersion.StartsWith("1.0.15")) {
-            throw "Expected installed version 1.0.15, found $installedVersion."
+          if (-not $installedVersion.StartsWith("1.0.16")) {
+            throw "Expected installed version 1.0.16, found $installedVersion."
           }
 
           $desktopShortcut = Join-Path ([Environment]::GetFolderPath("Desktop")) "Ente Auth Community.lnk"
           if (-not (Test-Path $desktopShortcut)) { throw "Installer did not create the requested desktop shortcut." }
-          $expectedShortcutIcon = Join-Path $installDir "EnteAuthCommunity-v1.0.15.ico"
+          $expectedShortcutIcon = Join-Path $installDir "EnteAuthCommunity-v1.0.16.ico"
           if (-not (Test-Path $expectedShortcutIcon)) { throw "Installer did not deploy the versioned orange shortcut icon." }
           $shortcut = (New-Object -ComObject WScript.Shell).CreateShortcut($desktopShortcut)
           if (-not $shortcut.IconLocation.StartsWith($expectedShortcutIcon, [StringComparison]::OrdinalIgnoreCase)) {

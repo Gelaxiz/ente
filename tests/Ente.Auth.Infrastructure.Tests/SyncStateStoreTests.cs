@@ -43,9 +43,30 @@ public sealed class SyncStateStoreTests : IDisposable
         await sync.ApplyRemoteAsync(remote, "remote-2", 200);
         Assert.Empty(await sync.GetPendingUploadsAsync());
         Assert.Single(await repository.GetAllAsync());
+        var notice = await sync.StageRemoteRemovalAsync("remote-2");
+        Assert.NotNull(notice);
+        Assert.False(notice.RegisteredOnDevice);
+        Assert.Single(await repository.GetAllAsync());
+        await Assert.ThrowsAsync<InvalidOperationException>(() => sync.SetDeviceSyncAsync(notice.LocalId, true));
         await sync.ApplyRemoteDeletionAsync("remote-2");
         Assert.Empty(await repository.GetAllAsync());
         Assert.Empty(await sync.GetPendingDeletionsAsync());
+    }
+
+    [Fact]
+    public async Task OnlyDeviceRegisteredAccountsCanBeMarkedForEnteSync()
+    {
+        Directory.CreateDirectory(_directory);
+        var database = $"Data Source={Path.Combine(_directory, "auth.db")};Pooling=False";
+        var protector = new ReversibleProtector();
+        var repository = new SqliteOtpRepository(database, protector);
+        var sync = new SqliteAuthenticatorSyncStateStore(database, protector);
+        var local = new OtpAccount(Guid.NewGuid(), "Mine", "person", "JBSWY3DPEHPK3PXP");
+        await repository.UpsertAsync(local);
+        await sync.SetDeviceSyncAsync(local.Id, false);
+        Assert.Empty(await sync.GetPendingUploadsAsync());
+        await sync.SetDeviceSyncAsync(local.Id, true);
+        Assert.Single(await sync.GetPendingUploadsAsync());
     }
 
     [Fact]

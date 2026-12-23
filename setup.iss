@@ -1,12 +1,12 @@
 [Setup]
 AppName=Ente Auth Community
-AppVersion=1.0.15
+AppVersion=1.0.16
 DefaultDirName={autopf}\EnteAuthCommunity
 DefaultGroupName=Ente Auth Community
 OutputDir=Output
 OutputBaseFilename=EnteAuth-Setup
 SetupIconFile=src\Ente.Auth.App\Assets\EnteAuth.ico
-UninstallDisplayIcon={app}\EnteAuthCommunity-v1.0.15.ico
+UninstallDisplayIcon={app}\EnteAuthCommunity-v1.0.16.ico
 Compression=lzma2
 SolidCompression=yes
 ArchitecturesAllowed=x64
@@ -18,11 +18,11 @@ RestartApplications=no
 
 [Files]
 Source: "publish_output\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
-Source: "src\Ente.Auth.App\Assets\EnteAuth.ico"; DestDir: "{app}"; DestName: "EnteAuthCommunity-v1.0.15.ico"; Flags: ignoreversion
+Source: "src\Ente.Auth.App\Assets\EnteAuth.ico"; DestDir: "{app}"; DestName: "EnteAuthCommunity-v1.0.16.ico"; Flags: ignoreversion
 
 [Icons]
-Name: "{group}\Ente Auth Community"; Filename: "{app}\Ente.Auth.App.exe"; IconFilename: "{app}\EnteAuthCommunity-v1.0.15.ico"
-Name: "{autodesktop}\Ente Auth Community"; Filename: "{app}\Ente.Auth.App.exe"; IconFilename: "{app}\EnteAuthCommunity-v1.0.15.ico"; Tasks: desktopicon
+Name: "{group}\Ente Auth Community"; Filename: "{app}\Ente.Auth.App.exe"; IconFilename: "{app}\EnteAuthCommunity-v1.0.16.ico"
+Name: "{autodesktop}\Ente Auth Community"; Filename: "{app}\Ente.Auth.App.exe"; IconFilename: "{app}\EnteAuthCommunity-v1.0.16.ico"; Tasks: desktopicon
 
 [Tasks]
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"; Flags: unchecked

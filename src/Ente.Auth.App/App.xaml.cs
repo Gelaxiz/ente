@@ -77,8 +77,9 @@ public sealed partial class App : Application
         var clipboard = new ClipboardService();
         var clockHttp = new HttpClient { Timeout = TimeSpan.FromSeconds(5) };
         _clock = new NetworkCorrectedTimeProvider(clockHttp, new Uri("https://api.ente.io/"));
-        _viewModel = new MainViewModel(repository, generator, clipboard, _clock);
-        _quickViewModel = new MainViewModel(repository, generator, clipboard, _clock);
+        _syncStateStore = new SqliteAuthenticatorSyncStateStore(connectionString, protector);
+        _viewModel = new MainViewModel(repository, generator, clipboard, _clock, _syncStateStore);
+        _quickViewModel = new MainViewModel(repository, generator, clipboard, _clock, _syncStateStore);
         _initialClockSynchronization = _clock.SynchronizeAsync(ClockCancellation.Token);
         _ = MaintainClockCorrectionAsync(_clock, _initialClockSynchronization, ClockCancellation.Token);
 
@@ -94,9 +95,8 @@ public sealed partial class App : Application
         authenticatorHttp.DefaultRequestHeaders.Add("X-Client-Version", "1.0.0");
         var authenticatorClient = new EnteAuthenticatorClient(authenticatorHttp, () => _session?.AuthToken);
         _authenticatorKeyManager = new EnteAuthenticatorKeyManager(authenticatorClient, crypto, _authenticatorKeyStore);
-        _syncStateStore = new SqliteAuthenticatorSyncStateStore(connectionString, protector);
         _syncService = new EnteAuthenticatorSyncService(authenticatorClient,
-            _syncStateStore, new EnteAuthenticatorEntityCodec(crypto));
+            _syncStateStore, new EnteAuthenticatorEntityCodec(crypto), new RemovedAccountPrompt());
         try { _session = await _sessionStore.LoadAsync(); }
         catch
         {
@@ -150,12 +150,16 @@ public sealed partial class App : Application
     {
         try
         {
-            var update = await new AppUpdateService().CheckAsync();
-            if (update is null || _trayIcon is null) return;
-            _trayIcon.ShowNotification(
-                "Ente Auth Community update available",
-                $"Version {update.Version} is ready. Open Settings to install it.",
+            var service = new AppUpdateService();
+            var update = await service.CheckAsync();
+            if (update is null) return;
+            _trayIcon?.ShowNotification(
+                "Ente Auth Community update",
+                $"Version {update.Version} is downloading and will install.",
                 H.NotifyIcon.Core.NotificationIcon.Info);
+            var installer = await service.DownloadVerifiedInstallerAsync(update);
+            AppUpdateService.LaunchInstaller(installer);
+            Quit();
         }
         catch
         {
@@ -211,6 +215,7 @@ public sealed partial class App : Application
         await WaitForInitialClockSynchronizationAsync();
         await _viewModel.ReloadAsync();
         _mainWindow ??= new MainWindow(_viewModel, new EnteEncryptedBackupCodec(new LibsodiumEnteCryptoCodec()));
+        RemovedAccountPrompt.Window = _mainWindow;
         if (_mainWindow.AppWindow.Presenter is OverlappedPresenter
             {
                 State: OverlappedPresenterState.Minimized,
@@ -228,6 +233,7 @@ public sealed partial class App : Application
         await WaitForInitialClockSynchronizationAsync();
         await _viewModel.ReloadAsync();
         _mainWindow ??= new MainWindow(_viewModel, new EnteEncryptedBackupCodec(new LibsodiumEnteCryptoCodec()));
+        RemovedAccountPrompt.Window = _mainWindow;
         if (_mainWindow.AppWindow.Presenter is OverlappedPresenter presenter)
         {
             // Set the requested state while the new window is still hidden so startup does not flash visibly.

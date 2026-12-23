@@ -12,6 +12,11 @@ public interface IAuthenticatorSyncStateStore
     Task<IReadOnlyList<string>> GetPendingDeletionsAsync(CancellationToken cancellationToken = default);
     Task ApplyRemoteAsync(OtpAccount account, string remoteId, long updatedAt, CancellationToken cancellationToken = default);
     Task ApplyRemoteDeletionAsync(string remoteId, CancellationToken cancellationToken = default);
+    Task<RemovedAccountNotice?> StageRemoteRemovalAsync(string remoteId, CancellationToken cancellationToken = default);
+    Task KeepAfterRemoteRemovalAsync(Guid localId, CancellationToken cancellationToken = default);
+    Task SyncBackAfterRemoteRemovalAsync(Guid localId, CancellationToken cancellationToken = default);
+    Task SetDeviceSyncAsync(Guid localId, bool syncToEnte, CancellationToken cancellationToken = default);
+    Task<IReadOnlyDictionary<Guid, DeviceSyncMark>> GetDeviceSyncMarksAsync(CancellationToken cancellationToken = default);
     Task MarkUploadedAsync(Guid localId, string remoteId, long updatedAt, CancellationToken cancellationToken = default);
     Task MarkDeletionUploadedAsync(string remoteId, CancellationToken cancellationToken = default);
 }

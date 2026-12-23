@@ -16,6 +16,8 @@ public sealed class OtpCodeViewModel(OtpAccount account, IOtpGenerator generator
     public string Issuer => Account.DisplayName;
     public string AccountName => Account.AccountName;
     public bool IsPinned => Account.IsPinned;
+    public bool CanMarkEnteSync { get; init; }
+    public bool SyncToEnte { get; init; }
     public string Code { get => _code; private set => SetProperty(ref _code, value); }
     public bool IsHidden { get => _isHidden; set { SetProperty(ref _isHidden, value); OnPropertyChanged(nameof(DisplayCode)); } }
     public string DisplayCode => IsHidden ? "••• •••" : Code;

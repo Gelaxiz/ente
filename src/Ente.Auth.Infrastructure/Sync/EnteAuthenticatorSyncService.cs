@@ -6,7 +6,8 @@ namespace Ente.Auth.Infrastructure.Sync;
 public sealed class EnteAuthenticatorSyncService(
     IEnteAuthenticatorClient client,
     IAuthenticatorSyncStateStore state,
-    EnteAuthenticatorEntityCodec entityCodec)
+    EnteAuthenticatorEntityCodec entityCodec,
+    IRemovedAccountPrompt? removedAccounts = null)
 {
     private const int PageSize = 500;
     private readonly SemaphoreSlim _gate = new(1, 1);
@@ -60,7 +61,7 @@ public sealed class EnteAuthenticatorSyncService(
             foreach (var entity in page.Diff)
             {
                 maximum = Math.Max(maximum, entity.UpdatedAt);
-                if (entity.IsDeleted) await state.ApplyRemoteDeletionAsync(entity.Id, cancellationToken);
+                if (entity.IsDeleted) await ResolveRemoteDeletionAsync(entity.Id, cancellationToken);
                 else
                 {
                     var decrypted = entityCodec.Decrypt(entity, authenticatorKey.Span);
@@ -73,5 +74,31 @@ public sealed class EnteAuthenticatorSyncService(
             if (maximum <= cursor) throw new InvalidDataException("Ente sync did not advance its cursor.");
         }
         return downloaded;
+    }
+
+    private async Task ResolveRemoteDeletionAsync(string remoteId, CancellationToken cancellationToken)
+    {
+        var notice = await state.StageRemoteRemovalAsync(remoteId, cancellationToken);
+        if (notice is null)
+        {
+            await state.ApplyRemoteDeletionAsync(remoteId, cancellationToken);
+            return;
+        }
+
+        var choice = removedAccounts is null
+            ? RemovedAccountChoice.KeepOnDevice
+            : await removedAccounts.ChooseAsync(notice, TimeSpan.FromSeconds(5), cancellationToken);
+        switch (choice)
+        {
+            case RemovedAccountChoice.SyncBack:
+                await state.SyncBackAfterRemoteRemovalAsync(notice.LocalId, cancellationToken);
+                break;
+            case RemovedAccountChoice.DeleteFromDevice:
+                await state.ApplyRemoteDeletionAsync(remoteId, cancellationToken);
+                break;
+            default:
+                await state.KeepAfterRemoteRemovalAsync(notice.LocalId, cancellationToken);
+                break;
+        }
     }
 }

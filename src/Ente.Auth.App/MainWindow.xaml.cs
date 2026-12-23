@@ -399,6 +399,16 @@ public sealed partial class MainWindow : Window
         delete.Click += async (_, _) => await ConfirmDeleteAsync(code.Account);
         flyout.Items.Add(pin);
         flyout.Items.Add(edit);
+        if (code.CanMarkEnteSync)
+        {
+            var sync = new ToggleMenuFlyoutItem { Text = "Sync to Ente", IsChecked = code.SyncToEnte };
+            sync.Click += async (_, _) =>
+            {
+                try { await ViewModel.SetEnteSyncAsync(code.Account, !code.SyncToEnte); }
+                catch (InvalidOperationException error) { await ShowMessageAsync("Sync mark stays off", error.Message); }
+            };
+            flyout.Items.Add(sync);
+        }
         flyout.Items.Add(new MenuFlyoutSeparator());
         flyout.Items.Add(delete);
         flyout.ShowAt(button);

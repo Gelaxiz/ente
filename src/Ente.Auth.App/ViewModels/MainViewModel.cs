@@ -5,6 +5,7 @@ using Ente.Auth.App.Services;
 using Ente.Auth.Core.Abstractions;
 using Ente.Auth.Core.Models;
 using Ente.Auth.Core.Otp;
+using Ente.Auth.Core.Sync;
 
 namespace Ente.Auth.App.ViewModels;
 
@@ -14,16 +15,19 @@ public sealed class MainViewModel : ObservableObject
     private readonly IOtpGenerator _generator;
     private readonly ClipboardService _clipboard;
     private readonly TimeProvider _timeProvider;
+    private readonly IAuthenticatorSyncStateStore? _sync;
+    private IReadOnlyDictionary<Guid, DeviceSyncMark> _marks = new Dictionary<Guid, DeviceSyncMark>();
     private string _searchText = string.Empty;
     private bool _isEmpty;
     private string _statusMessage = string.Empty;
     private IReadOnlyList<OtpAccount> _accounts = [];
 
-    public MainViewModel(IOtpRepository repository, IOtpGenerator generator, ClipboardService clipboard, TimeProvider? timeProvider = null)
+    public MainViewModel(IOtpRepository repository, IOtpGenerator generator, ClipboardService clipboard, TimeProvider? timeProvider = null, IAuthenticatorSyncStateStore? sync = null)
     {
         _repository = repository;
         _generator = generator;
         _clipboard = clipboard;
+        _sync = sync;
         _timeProvider = timeProvider ?? TimeProvider.System;
         CopyCommand = new AsyncRelayCommand<OtpCodeViewModel>(CopyAsync);
     }
@@ -44,7 +48,17 @@ public sealed class MainViewModel : ObservableObject
     {
         OnPropertyChanged(nameof(IsGridView));
         _accounts = await _repository.GetAllAsync();
+        _marks = _sync is null
+            ? new Dictionary<Guid, DeviceSyncMark>()
+            : await _sync.GetDeviceSyncMarksAsync();
         ApplyFilter();
+    }
+
+    public async Task SetEnteSyncAsync(OtpAccount account, bool syncToEnte)
+    {
+        if (_sync is null) return;
+        await _sync.SetDeviceSyncAsync(account.Id, syncToEnte);
+        await ReloadAsync();
     }
 
     public void NotifySettingsChanged()
@@ -76,7 +90,13 @@ public sealed class MainViewModel : ObservableObject
         Codes.Clear();
         foreach (var account in filtered)
         {
-            var code = new OtpCodeViewModel(account, _generator) { IsHidden = App.CurrentSettings.HideCodes };
+            _marks.TryGetValue(account.Id, out var mark);
+            var code = new OtpCodeViewModel(account, _generator)
+            {
+                IsHidden = App.CurrentSettings.HideCodes,
+                CanMarkEnteSync = mark.RegisteredOnDevice,
+                SyncToEnte = mark.RegisteredOnDevice && mark.SyncToEnte,
+            };
             code.Refresh(_timeProvider.GetUtcNow());
             Codes.Add(code);
         }
