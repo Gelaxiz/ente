@@ -4,3 +4,7 @@ AppPackages/
 .vs/
 *.pfx
 *.cer
+EnteAuth-Setup/
+run_log.txt
+/test.cs
+/test2.cs
