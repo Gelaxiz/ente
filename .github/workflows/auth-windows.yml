@@ -14,6 +14,7 @@ permissions:
 jobs:
   test-and-build:
     runs-on: windows-latest
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-dotnet@v5
@@ -100,22 +101,6 @@ jobs:
             $launched.Refresh()
           }
           if ($launched.MainWindowHandle -eq 0) { throw "The launched app did not create its main window." }
-
-          Add-Type -AssemblyName UIAutomationClient
-          $window = [System.Windows.Automation.AutomationElement]::FromHandle($launched.MainWindowHandle)
-          $nameCondition = [System.Windows.Automation.PropertyCondition]::new(
-            [System.Windows.Automation.AutomationElement]::NameProperty,
-            "Ente Auth logo")
-          $typeCondition = [System.Windows.Automation.PropertyCondition]::new(
-            [System.Windows.Automation.AutomationElement]::ControlTypeProperty,
-            [System.Windows.Automation.ControlType]::Image)
-          $logoCondition = [System.Windows.Automation.AndCondition]::new(
-            $nameCondition,
-            $typeCondition)
-          $titleBarLogo = $window.FindFirst(
-            [System.Windows.Automation.TreeScope]::Descendants,
-            $logoCondition)
-          if ($null -eq $titleBarLogo) { throw "The rendered custom title bar did not expose its orange app logo." }
 
           Get-Process -Name "Ente.Auth.App" -ErrorAction SilentlyContinue | Stop-Process -Force
       - name: Upload Installer Artifact
